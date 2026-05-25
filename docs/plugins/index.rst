@@ -127,6 +127,7 @@ databases. They share the following configuration options:
     substitute
     the
     thumbnails
+    tidal
     titlecase
     types
     unimported
@@ -160,6 +161,9 @@ Autotagger Extensions
 :doc:`spotify <spotify>`
     Search for releases in the Spotify_ database.
 
+:doc:`tidal <tidal>`
+    Search for releases in the Tidal_ catalog.
+
 .. _deezer: https://www.deezer.com/en/
 
 .. _discogs: https://www.discogs.com
@@ -167,6 +171,8 @@ Autotagger Extensions
 .. _musicbrainz: https://www.musicbrainz.com
 
 .. _spotify: https://open.spotify.com/
+
+.. _tidal: https://tidal.com/
 
 Metadata
 --------
@@ -495,6 +501,10 @@ beetFs_
     Is a FUSE filesystem for browsing the music in your beets library. (Might be
     out of date.)
 
+beets-getlrc_
+    Fetches synced and non-synced lyrics and creates .lrc files to be used by
+    compatible music players.
+
 beets-goingrunning_
     Generates playlists to go with your running sessions.
 
@@ -520,6 +530,10 @@ beets-mosaic_
 beets-mpd-utils_
     Plugins to interface with MPD_. Comes with ``mpd_tracker`` (track play/skip
     counts from MPD) and ``mpd_dj`` (auto-add songs to your queue.)
+
+BeetNik_
+    A desktop music player for beets libraries. Browse and play your collection
+    by album, artist, or recent additions.
 
 beets-noimport_
     Adds and removes directories from the incremental import skip list.
@@ -581,6 +595,8 @@ beets-youtube_
 
 .. _beetfs: https://github.com/jbaiter/beetfs
 
+.. _beetnik: https://forge.kanis.fr/ivan/beetnik-desktop
+
 .. _beets-aisauce: https://github.com/metasauce/beets-aisauce
 
 .. _beets-alternatives: https://github.com/geigerzaehler/beets-alternatives
@@ -608,6 +624,8 @@ beets-youtube_
 .. _beets-fillmissing: https://github.com/amiv1/beets-fillmissing
 
 .. _beets-follow: https://github.com/nolsto/beets-follow
+
+.. _beets-getlrc: https://github.com/jaedonswanson/beets-getlrc
 
 .. _beets-goingrunning: https://pypi.org/project/beets-goingrunning
 

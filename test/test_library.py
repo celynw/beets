@@ -129,11 +129,7 @@ class AddTest(BeetsTestCase):
         """Test library.add emits only one database_change event."""
         self.item = _common.item()
         self.item.path = beets.util.normpath(
-            os.path.join(
-                self.temp_dir,
-                b"a",
-                b"b.mp3",
-            )
+            os.path.join(self.temp_dir, b"a", b"b.mp3")
         )
         self.item.album = "a"
         self.item.title = "b"
@@ -250,6 +246,7 @@ class DestinationTest(BeetsTestCase):
         assert self.i.destination() == np("base/0001-02-03")
 
     def test_destination_escapes_slashes(self):
+        self.lib.path_formats = [("default", "$artist/$album/$track $title")]
         self.i.album = "one/two"
         dest = self.i.destination()
         assert b"one" in dest
@@ -257,12 +254,14 @@ class DestinationTest(BeetsTestCase):
         assert b"one/two" not in dest
 
     def test_destination_escapes_leading_dot(self):
+        self.lib.path_formats = [("default", "$artist/$album/$track $title")]
         self.i.album = ".something"
         dest = self.i.destination()
         assert b"something" in dest
         assert b"/.something" not in dest
 
     def test_destination_preserves_legitimate_slashes(self):
+        self.lib.path_formats = [("default", "$artist/$album/$track $title")]
         self.i.artist = "one"
         self.i.album = "two"
         dest = self.i.destination()
@@ -336,6 +335,33 @@ class DestinationTest(BeetsTestCase):
         self.lib.directory = b"one"
         self.lib.path_formats = [("default", "two"), ("comp:true", "three")]
         assert self.i.destination() == np("one/three")
+
+    def test_multi_value_string_query_path(self):
+        self.i.genres = ["Classical"]
+        self.lib.directory = b"one"
+        self.lib.path_formats = [
+            ("default", "two"),
+            ("genres:=~Classical", "three"),
+        ]
+        assert self.i.destination() == np("one/three")
+
+    def test_multi_value_match_query_path(self):
+        self.i.genres = ["Classical"]
+        self.lib.directory = b"one"
+        self.lib.path_formats = [
+            ("default", "two"),
+            ("genres:=Classical", "three"),
+        ]
+        assert self.i.destination() == np("one/three")
+
+    def test_multi_value_string_query_path_no_substring_match(self):
+        self.i.genres = ["Neoclassical"]
+        self.lib.directory = b"one"
+        self.lib.path_formats = [
+            ("default", "two"),
+            ("genres:=~Classical", "three"),
+        ]
+        assert self.i.destination() == np("one/two")
 
     def test_albumtype_query_path(self):
         self.i.comp = True
@@ -898,21 +924,15 @@ class PluginDestinationTest(BeetsTestCase):
         self._assert_dest(b"the artist $foo")
 
     def test_plugin_value_not_substituted(self):
-        self._tv_map = {
-            "foo": "bar",
-        }
+        self._tv_map = {"foo": "bar"}
         self._assert_dest(b"the artist bar")
 
     def test_plugin_value_overrides_attribute(self):
-        self._tv_map = {
-            "artist": "bar",
-        }
+        self._tv_map = {"artist": "bar"}
         self._assert_dest(b"bar $foo")
 
     def test_plugin_value_sanitized(self):
-        self._tv_map = {
-            "foo": "bar/baz",
-        }
+        self._tv_map = {"foo": "bar/baz"}
         self._assert_dest(b"the artist bar_baz")
 
 
@@ -1026,6 +1046,7 @@ class ArtDestinationTest(BeetsTestCase):
         config["art_filename"] = "artimage"
         config["replace"] = {"X": "Y"}
         self.lib.replacements = [(re.compile("X"), "Y")]
+        self.lib.path_formats = [("default", "$artist/$album/$track $title")]
         self.i = item(self.lib)
         self.i.path = self.i.destination()
         self.ai = self.lib.add_album((self.i,))
@@ -1254,8 +1275,9 @@ class WriteTest(BeetsTestCase):
         os.chmod(path, stat.S_IRUSR)
 
         try:
-            with pytest.raises(beets.library.WriteError):
+            with pytest.raises(beets.library.WriteError) as exc_info:
                 item.write()
+            assert "super:" not in str(exc_info.value)
 
         finally:
             # Restore write permissions so the file can be cleaned up.
@@ -1330,6 +1352,15 @@ class FileOperationErrorStrTest(unittest.TestCase):
     def test_write_error_str_includes_path_and_reason(self):
         err = beets.library.WriteError("/tmp/target.mp3", ValueError("boom"))
         assert str(err) == "error writing /tmp/target.mp3: boom"
+
+    def test_read_error_str_includes_reason(self):
+        unreadable = os.path.join(_common.RSRC, b"image-2x3.png")
+        item = beets.library.Item()
+        with pytest.raises(beets.library.ReadError) as exc_info:
+            item.read(unreadable)
+        message = str(exc_info.value)
+        assert "super:" not in message
+        assert str(exc_info.value.reason) in message
 
 
 class ItemReadGenreTest(BeetsTestCase):
