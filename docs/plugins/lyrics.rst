@@ -115,6 +115,11 @@ The available options are:
   Currently ``lrclib`` is the only source that provides them. Using this option,
   existing synced lyrics are not replaced by newly fetched plain lyrics (even
   when ``force`` is enabled). To allow that replacement, disable ``synced``.
+  When synced lyrics are written to an ID3-tagged file (MP3, AIFF, etc.) the
+  plugin stores the timestamped data in the ``SYLT`` (synchronized lyrics) frame
+  and plain text (without timestamps) in the ``USLT`` (unsynchronized lyrics)
+  frame, so players that support only one of the two formats can still show the
+  correct lyrics.
 
 .. _beets custom search engine: https://cse.google.com/cse?cx=009217259823014548361:lndtuqkycfu
 
@@ -183,8 +188,8 @@ Activate Google Custom Search
 -----------------------------
 
 You need to `register for a Google API key
-<https://console.developers.google.com/>`__. Set the ``google_API_key``
-configuration option to your key.
+<https://console.cloud.google.com/apis/credentials>`__. Set the
+``google_API_key`` configuration option to your key.
 
 Then add ``google`` to the list of sources in your configuration (or use default
 list, which includes it as long as you have an API key). If you use default
