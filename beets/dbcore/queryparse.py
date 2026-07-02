@@ -198,7 +198,7 @@ def construct_sort_part(
     is_ascending = direction == "+"
 
     if sort_cls := model_cls._sorts.get(field):
-        if isinstance(sort_cls, sort.SmartArtistSort):
+        if sort_cls is sort.SmartArtistSort:
             field = "albumartist" if model_cls.__name__ == "Album" else "artist"
     elif field in model_cls._fields:
         sort_cls = sort.FixedFieldSort
