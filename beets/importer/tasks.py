@@ -1177,6 +1177,10 @@ _MULTIDISC_MARKERS = (
     rb"vinyl",
 )
 
+# Backwards-compatible public aliases (used by third-party plugins e.g. filetote).
+MULTIDISC_MARKERS = _MULTIDISC_MARKERS
+MULTIDISC_PAT_FMT = rb"^(.*%s[\W_]*)\d"
+
 MULTIDISC_PATTERNS = [
     re.compile(rb"^(.*" + marker + rb"[\W_]*)\d", re.I)
     for marker in _MULTIDISC_MARKERS
