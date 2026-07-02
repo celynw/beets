@@ -40,6 +40,7 @@ from beets.util import as_string
 from beets.util.color import colorize
 from beets.util.deprecation import deprecate_for_maintainers
 from beets.util.diff import get_model_changes
+from beets.util.pathformats import get_path_formats as _get_path_formats
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -63,6 +64,11 @@ if not log.handlers:
     )
     log.addHandler(handler)
 log.propagate = False  # Don't propagate to root handler.
+
+
+def get_path_formats(subview=None):
+    """Backwards-compatible wrapper; prefer beets.util.pathformats.get_path_formats."""
+    return _get_path_formats(subview or config["paths"])
 
 
 # Encoding utilities.
