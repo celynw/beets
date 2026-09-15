@@ -1,12 +1,12 @@
 import os
 import textwrap
+from pathlib import Path
 from typing import ClassVar
 
 import pytest
 
 from beets.dbcore import types
-from beets.library import migrations
-from beets.library.models import Album, Item
+from beets.library import Album, Item, migrations
 from beets.test.helper import TestHelper
 from beets.util import cached_classproperty, path_as_posix
 
@@ -249,6 +249,26 @@ class TestLyricsMetadataInFlexFieldsMigration(MigrationTestHelper):
         )
 
 
+class TestRemoveInheritedArtpathMigration(MigrationTestHelper):
+    """Verify inherited artpath flex attributes are removed from items."""
+
+    migration = (migrations.RemoveInheritedArtpathMigration, (Item,))
+
+    def test_migrate(self):
+        """Ensure the inherited artpath flex attribute is removed from items."""
+        item = self.add_item(artpath="/abs/path/to/cover.jpg")
+
+        self.lib._migrate()
+
+        item.load()
+        with pytest.raises(AttributeError):
+            item.artpath
+
+        # remove cached initial db tables data
+        del self.lib.db_tables
+        assert self.lib.migration_exists("remove_inherited_artpath", "items")
+
+
 class TestRelativePathMigration(MigrationTestHelper):
     """Verify stored item paths are rewritten to library-relative values."""
 
@@ -256,7 +276,7 @@ class TestRelativePathMigration(MigrationTestHelper):
 
     def test_migrate(self):
         """Ensure stored paths become relative while the public API stays stable."""
-        relative_path = os.path.join("foo", "bar", "baz.mp3")
+        relative_path = str(Path("foo") / "bar" / "baz.mp3")
         abs_string_path = str(self.lib_path / relative_path)
         abs_bytes_path = os.fsencode(abs_string_path)
 
@@ -295,3 +315,63 @@ class TestRelativePathMigration(MigrationTestHelper):
         str_item = self.lib.get_item(2)
         assert str_item
         assert str_item.path == abs_bytes_path
+
+
+class TestMigrationBackup(MigrationTestHelper):
+    """Tests for the backup-before-migration feature."""
+
+    migration = (migrations.LyricsMetadataInFlexFieldsMigration, (Item,))
+    db_on_disk = True
+
+    @classmethod
+    def setup_previous_state(cls, monkeypatch):
+        monkeypatch.setattr(
+            "beets.library.models.Item._fields",
+            {**Item._fields, "lyrics": types.STRING},
+        )
+
+    @pytest.mark.parametrize(
+        "config_value, expected_count", [(True, 1), (False, 0)]
+    )
+    def test_backup_config(self, config_value, expected_count):
+        self.config["create_backup_before_migrations"] = config_value
+        self.add_item(lyrics="some lyrics")
+        db_path = self.lib.path
+
+        self.lib._migrate()
+
+        backups = [
+            f
+            for f in db_path.parent.iterdir()
+            if os.fsdecode(f).endswith(".bak")
+        ]
+        assert len(backups) == expected_count
+
+
+class TestInstrumentalLyricsInFlexFieldMigration(MigrationTestHelper):
+    """Verify legacy instrumental markers move out of canonical lyrics."""
+
+    migration = (migrations.InstrumentalLyricsInFlexFieldMigration, (Item,))
+
+    def test_migrate(self):
+        """Ensure exact instrumental markers become metadata, not lyric text."""
+        instrumental_item = self.add_item(lyrics="[Instrumental]")
+        regular_item = self.add_item(lyrics="Regular lyrics")
+
+        self.lib._migrate()
+
+        instrumental_item.load()
+        regular_item.load()
+
+        assert instrumental_item.lyrics == ""
+        assert instrumental_item.lyrics_instrumental == "1"
+        assert regular_item.lyrics == "Regular lyrics"
+
+        with pytest.raises(AttributeError, match="lyrics_instrumental"):
+            regular_item.lyrics_instrumental
+
+        # remove cached initial db tables data
+        del self.lib.db_tables
+        assert self.lib.migration_exists(
+            "instrumental_lyrics_in_flex_field", "items"
+        )

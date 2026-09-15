@@ -1,16 +1,3 @@
-# This file is part of beets.
-# Copyright 2016, Adrian Sampson.
-#
-# Permission is hereby granted, free of charge, to any person obtaining
-# a copy of this software and associated documentation files (the
-# "Software"), to deal in the Software without restriction, including
-# without limitation the rights to use, copy, modify, merge, publish,
-# distribute, sublicense, and/or sell copies of the Software, and to
-# permit persons to whom the Software is furnished to do so, subject to
-# the following conditions:
-#
-# The above copyright notice and this permission notice shall be
-# included in all copies or substantial portions of the Software.
 from __future__ import annotations
 
 import os
@@ -31,7 +18,7 @@ if TYPE_CHECKING:
 
     from beets import dbcore, library
     from beets.autotag import AlbumMatch, TrackMatch
-    from beets.library import AnyLibModel
+    from beets.library import AlbumOrItem
     from beets.util import PathBytes
 
     from .tasks import ImportTask, SingletonImportTask
@@ -65,7 +52,7 @@ class ImportSession:
         lib: library.Library,
         loghandler: logging.Handler | None,
         paths: Sequence[PathBytes] | None,
-        query: dbcore.Query | None,
+        query: str | Sequence[str] | dbcore.Query | None = None,
     ) -> None:
         """Create a session.
 
@@ -186,7 +173,7 @@ class ImportSession:
         raise NotImplementedError
 
     def get_duplicate_action(
-        self, task: ImportTask, found_duplicates: list[AnyLibModel]
+        self, task: ImportTask, found_duplicates: list[AlbumOrItem]
     ) -> DuplicateAction:
         """Get the configured duplicate action."""
         choice = config["import"]["duplicate_action"].as_choice(
@@ -239,7 +226,9 @@ class ImportSession:
 
             stages += [stagefuncs.manipulate_files(self)]
 
-        pl = pipeline.Pipeline(stages)
+        pl: pipeline.Pipeline[stagefuncs.StageMessage, stagefuncs.StageCoro] = (
+            pipeline.Pipeline(stages)
+        )
 
         # Run the pipeline.
         plugins.send("import_begin", session=self)

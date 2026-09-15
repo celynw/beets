@@ -1,28 +1,15 @@
-# This file is part of beets.
-# Copyright 2016, Adrian Sampson.
-#
-# Permission is hereby granted, free of charge, to any person obtaining
-# a copy of this software and associated documentation files (the
-# "Software"), to deal in the Software without restriction, including
-# without limitation the rights to use, copy, modify, merge, publish,
-# distribute, sublicense, and/or sell copies of the Software, and to
-# permit persons to whom the Software is furnished to do so, subject to
-# the following conditions:
-#
-# The above copyright notice and this permission notice shall be
-# included in all copies or substantial portions of the Software.
-
 """Facilities for automatically determining files' correct metadata."""
 
 from __future__ import annotations
 
 from importlib import import_module
+from typing import Any
 
 # Parts of external interface.
 from beets.util.deprecation import deprecate_for_maintainers, deprecate_imports
 
 from .distance import Distance, distance, string_dist, track_distance
-from .hooks import AlbumInfo, AttrDict, Info, TrackInfo, correct_list_fields
+from .hooks import AlbumInfo, Info, TrackInfo, correct_list_fields
 from .match import (
     AlbumMatch,
     Match,
@@ -33,9 +20,10 @@ from .match import (
     tag_album,
     tag_item,
 )
+from .source import Source
 
 
-def __getattr__(name: str):
+def __getattr__(name: str) -> Any:
     if name == "current_metadata":
         deprecate_for_maintainers(
             f"'beets.autotag.{name}'", "'beets.util.get_most_common_tags'"
@@ -48,12 +36,12 @@ def __getattr__(name: str):
 __all__ = [
     "AlbumInfo",
     "AlbumMatch",
-    "AttrDict",
     "Distance",
     "Info",
     "Match",
     "Proposal",
     "Recommendation",
+    "Source",
     "TrackInfo",
     "TrackMatch",
     "assign_items",

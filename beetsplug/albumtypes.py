@@ -1,17 +1,3 @@
-# This file is part of beets.
-# Copyright 2021, Edgars Supe.
-#
-# Permission is hereby granted, free of charge, to any person obtaining
-# a copy of this software and associated documentation files (the
-# "Software"), to deal in the Software without restriction, including
-# without limitation the rights to use, copy, modify, merge, publish,
-# distribute, sublicense, and/or sell copies of the Software, and to
-# permit persons to whom the Software is furnished to do so, subject to
-# the following conditions:
-#
-# The above copyright notice and this permission notice shall be
-# included in all copies or substantial portions of the Software.
-
 """Adds an album template field for formatted album types."""
 
 from __future__ import annotations
@@ -29,7 +15,7 @@ if TYPE_CHECKING:
 class AlbumTypesPlugin(BeetsPlugin):
     """Adds an album template field for formatted album types."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Init AlbumTypesPlugin."""
         super().__init__()
         self.album_template_fields["atypes"] = self._atypes
@@ -48,7 +34,7 @@ class AlbumTypesPlugin(BeetsPlugin):
             }
         )
 
-    def _atypes(self, item: Album):
+    def _atypes(self, item: Album) -> str:
         """Returns a formatted string based on album's types."""
         types = self.config["types"].as_pairs()
         ignore_va = self.config["ignore_va"].as_str_seq()

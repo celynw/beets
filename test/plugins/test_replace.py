@@ -6,13 +6,13 @@ from mediafile import MediaFile
 
 from beets.exceptions import UserError
 from beets.test import _common
-from beets.test.helper import PluginTestCase
+from beets.test.helper import PluginTestHelper
 from beetsplug.replace import ReplacePlugin
 
 replace = ReplacePlugin()
 
 
-class ReplaceCommandTest(PluginTestCase):
+class TestReplaceCommand(PluginTestHelper):
     plugin = "replace"
 
     def test_command_callback_accepts_cli_arguments(self):
@@ -43,7 +43,7 @@ class TestReplace:
 
     def test_path_is_supported_file(self):
         dest = self.fake_file / "full.mp3"
-        src = Path(_common.RSRC.decode()) / "full.mp3"
+        src = _common.RSRC / "full.mp3"
         shutil.copyfile(src, dest)
 
         mediafile = MediaFile(dest)
@@ -102,7 +102,7 @@ class TestReplace:
             replace.confirm_replacement("test", song)
 
     def test_confirm_replacement_yes(self, monkeypatch):
-        src = Path(_common.RSRC.decode()) / "full.mp3"
+        src = _common.RSRC / "full.mp3"
         monkeypatch.setattr("builtins.input", lambda _: "YES    ")
 
         class Song:
@@ -113,7 +113,7 @@ class TestReplace:
         assert replace.confirm_replacement("test", song) is True
 
     def test_confirm_replacement_no(self, monkeypatch):
-        src = Path(_common.RSRC.decode()) / "full.mp3"
+        src = _common.RSRC / "full.mp3"
         monkeypatch.setattr("builtins.input", lambda _: "test123")
 
         class Song:

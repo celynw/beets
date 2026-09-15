@@ -1,17 +1,3 @@
-# This file is part of beets.
-# Copyright 2025, Henry Oberholtzer
-#
-# Permission is hereby granted, free of charge, to any person obtaining
-# a copy of this software and associated documentation files (the
-# "Software"), to deal in the Software without restriction, including
-# without limitation the rights to use, copy, modify, merge, publish,
-# distribute, sublicense, and/or sell copies of the Software, and to
-# permit persons to whom the Software is furnished to do so, subject to
-# the following conditions:
-#
-# The above copyright notice and this permission notice shall be
-# included in all copies or substantial portions of the Software.
-
 """Apply NYT manual of style title case rules, to text.
 Title case logic is derived from the python-titlecase library.
 Provides a template function and a tag modification function."""
@@ -29,9 +15,11 @@ from beets.autotag import AlbumInfo
 from beets.plugins import BeetsPlugin
 
 if TYPE_CHECKING:
+    import optparse
+
     from beets.autotag import Info
     from beets.importer import ImportSession, ImportTask
-    from beets.library import Item
+    from beets.library import Item, Library
 
 __author__ = "henryoberholtzer@gmail.com"
 __version__ = "1.0"
@@ -153,13 +141,13 @@ class TitlecasePlugin(BeetsPlugin):
     def the_artist_regexp(self) -> re.Pattern[str]:
         return re.compile(r"\bthe\b")
 
-    def titlecase_callback(self, word, **kwargs) -> str | None:
+    def titlecase_callback(self, word: str, **kwargs) -> str | None:
         """Callback function for words to preserve case of."""
         if preserved_word := self.preserve["words"].get(word.upper(), ""):
             return preserved_word
         return None
 
-    def received_info_handler(self, info: Info):
+    def received_info_handler(self, info: Info) -> None:
         """Calls titlecase fields for AlbumInfo or TrackInfo
         Processes the tracks field for AlbumInfo
         """
@@ -169,7 +157,7 @@ class TitlecasePlugin(BeetsPlugin):
                 self.titlecase_fields(track)
 
     def commands(self) -> list[ui.Subcommand]:
-        def func(lib, opts, args):
+        def func(lib: Library, opts: optparse.Values, args: list[str]) -> None:
             write = ui.should_write()
             for item in lib.items(args):
                 self._log.info(f"titlecasing {item.title}:")
