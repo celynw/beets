@@ -6,7 +6,13 @@ import errno
 import os
 import shlex
 import sys
-from subprocess import STDOUT, CalledProcessError, check_output, list2cmdline
+from subprocess import (
+    DEVNULL,
+    STDOUT,
+    CalledProcessError,
+    check_output,
+    list2cmdline,
+)
 from typing import TYPE_CHECKING, Literal, Protocol
 
 import confuse
@@ -27,6 +33,7 @@ ImportAction = Literal["abort", "skip", "continue"]
 
 
 class BadCLIOpts(Protocol):
+    limit: int | None
     verbose: bool
 
 
@@ -70,7 +77,10 @@ class BadFiles(BeetsPlugin):
             "running command: {}", displayable_path(list2cmdline(cmd))
         )
         try:
-            output = check_output(cmd, stderr=STDOUT)
+            # The checker commands are non-interactive, so detach stdin from
+            # the controlling terminal. Otherwise a checker may leave the TTY
+            # in a modified state (e.g. with echo disabled). See #6750.
+            output = check_output(cmd, stderr=STDOUT, stdin=DEVNULL)
             errors = 0
             status = 0
         except CalledProcessError as e:
@@ -260,7 +270,7 @@ class BadFiles(BeetsPlugin):
 
     def command(self, lib: Library, opts: BadCLIOpts, args: list[str]) -> None:
         # Get items from arguments
-        items = lib.items(args)
+        items = lib.items(args, limit=opts.limit)
         self.verbose = opts.verbose
 
         def check_and_print(item: Item) -> None:
@@ -281,5 +291,6 @@ class BadFiles(BeetsPlugin):
             dest="verbose",
             help="view results for both the bad and uncorrupted files",
         )
+        bad_command.parser.add_limit_option()
         bad_command.func = self.command
         return [bad_command]

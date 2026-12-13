@@ -10,10 +10,18 @@ from collections import defaultdict
 from functools import cached_property, wraps
 from importlib import import_module
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, overload
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    ClassVar,
+    Never,
+    ParamSpec,
+    TypeVar,
+    Unpack,
+    overload,
+)
 
 import mediafile
-from typing_extensions import Never, ParamSpec, Unpack
 
 import beets
 from beets import logging
@@ -423,6 +431,12 @@ class BeetsPlugin(metaclass=BeetsPluginMeta):
         event: events.AfterConvertEventType,
         func: Callable[[Unpack[events.AfterConvertEventArgs]], None],
     ) -> None: ...
+    @overload
+    def register_listener(
+        self,
+        event: events.AlternativesItemUpdatedEventType,
+        func: Callable[[Unpack[events.AlternativesItemUpdatedEventArgs]], None],
+    ) -> None: ...
     def register_listener(
         self, event: events.EventType, func: Listener
     ) -> None:
@@ -819,6 +833,11 @@ def send(
     event: events.AfterConvertEventType,
     **arguments: Unpack[events.AfterConvertEventArgs],
 ) -> list[Never]: ...
+@overload
+def send(
+    event: events.AlternativesItemUpdatedEventType,
+    **arguments: Unpack[events.AlternativesItemUpdatedEventArgs],
+) -> list[Never]: ...
 def send(event: events.EventType, **arguments: Any) -> list[Any]:
     """Send an event to all assigned event listeners.
 
@@ -869,10 +888,8 @@ def apply_item_changes(
     if pretend:
         return
 
-    from beets import util
-
     # Move the item if it's in the library.
-    if move and lib.directory in util.ancestry(item.path):
+    if move and lib.contains(item):
         item.move(with_album=False)
 
     if write:

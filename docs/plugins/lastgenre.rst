@@ -88,6 +88,19 @@ might want all the albums for a certain artist to carry the same genre. The
 default is "album". When set to "track", the plugin will fetch *both*
 album-level and track-level genres for your music when importing albums.
 
+For multi-artist albums, if Last.fm has no album genre for the primary
+``albumartist``, the plugin also tries the album against each artist listed in
+the multi-valued ``albumartists`` field before falling back to the artist
+source.
+
+For Various Artists albums, the artist source is replaced by a vote among the
+album's tracks: each track votes once for its top valid track genre (or artist
+genre if it has none), after whitelist, ignorelist and canonicalization have
+been applied, and the genres with the most votes are used. On a tie, all tied
+genres are kept and the ``count`` option decides how many end up on the album.
+Since a track's top genre depends on how its genres are sorted, the result can
+differ depending on whether ``prefer_specific`` is enabled.
+
 Multiple Genres
 ~~~~~~~~~~~~~~~
 
@@ -164,6 +177,30 @@ genres remain, set ``whitelist: no``).
 
     If ``force`` is disabled the ``keep_existing`` option is simply ignored
     (since ``force: no`` means ``not touching`` existing tags anyway).
+
+Original Genre Fallback
+~~~~~~~~~~~~~~~~~~~~~~~
+
+This stage only applies with both ``force: yes`` and ``keep_existing: yes``
+(**Setup 3** above): if none of the configured sources (track, album, artist)
+yield a usable genre, the plugin falls back to the *original*, pre-existing tags
+rather than giving up immediately. What exactly happens at this stage depends on
+your ``whitelist``, ``canonical`` and ``aliases`` settings:
+
+- **Aliases are applied first, always** (unless ``aliases: no``). Existing tags
+  are normalized (e.g. ``hip-hop`` → ``hip hop``) before anything else happens,
+  and duplicates are removed.
+- **Whitelist off**: every remaining existing tag is kept as-is. Note that
+  neither ``count`` nor canonicalization are applied at this point, since
+  there's nothing to filter or prune against.
+- **Whitelist on**: existing tags are checked directly against the whitelist
+  (and ignorelist); any that match are kept, again without applying ``count``.
+- **Whitelist on, but no existing tag matches directly**: if ``canonical`` is
+  also enabled, the plugin tries to canonicalize the existing tags, looking for
+  a whitelisted parent genre. This is the only path in this stage where
+  ``count`` is honored.
+- If none of the above produces a genre, the configured ``fallback`` is used
+  instead.
 
 Genre Ignorelist
 ----------------
@@ -332,6 +369,20 @@ The available options are:
   inline mapping of canonical genre names to lists of regex patterns to replace
   the built-in table with your own. See `Genre Normalization (Aliases)`_ for
   details.
+
+Last.fm API Key
+~~~~~~~~~~~~~~~
+
+By default, the plugin uses beets's own Last.fm API key, which every beets
+installation shares. To use your own API key instead, set ``api_key`` in the
+top-level ``lastfm:`` section of your configuration file:
+
+.. code-block:: yaml
+
+    lastfm:
+        api_key: your_api_key
+
+This is the same setting that the :doc:`lastimport` plugin uses.
 
 Running Manually
 ----------------

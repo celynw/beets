@@ -486,6 +486,11 @@ drop2beets_
 dsedivec_
     Has two plugins: ``edit`` and ``moveall``.
 
+beets-fdup_
+    Finds duplicate tracks by fuzzy matching fields such as artist and title, so
+    tracks whose tags differ still match. Labels versions such as live
+    recordings, remixes and remasters.
+
 beets-filetote_
     Helps bring non-music extra files, attachments, and artifacts during imports
     and CLI file manipulation actions (``beet move``, etc.).
@@ -500,6 +505,10 @@ beets-follow_
 beetFs_
     Is a FUSE filesystem for browsing the music in your beets library. (Might be
     out of date.)
+
+beets-genrecanon_
+    Maps existing genres into a separate, user-defined canonical taxonomy while
+    preserving the original genre metadata.
 
 beets-getlrc_
     Fetches synced and non-synced lyrics and creates .lrc files to be used by
@@ -527,6 +536,9 @@ beets-more_
 beets-mosaic_
     Generates a montage of a mosaic from cover art.
 
+beets-moreart_
+    Fetches back, spine, and disc art from various sources.
+
 beets-mpd-utils_
     Plugins to interface with MPD_. Comes with ``mpd_tracker`` (track play/skip
     counts from MPD) and ``mpd_dj`` (auto-add songs to your queue.)
@@ -546,6 +558,14 @@ beets-plexsync_
     Allows you to sync your Plex library with your beets library, create smart
     playlists in Plex, and import online playlists (from services like Spotify)
     into Plex.
+
+beets-pysacd_
+    Imports SACD ISO images: converts each layer to DSF or FLAC with pysacd_, on
+    its own medium of the MusicBrainz release.
+
+beets-romanize_
+    Gives your music Latin-script paths and/or tags, while keeping your beets
+    library metadata in its original scripts.
 
 beets-setlister_
     Generate playlists from the setlists of a given artist.
@@ -619,11 +639,15 @@ beets-youtube_
 
 .. _beets-describe: https://github.com/adamjakab/BeetsPluginDescribe
 
+.. _beets-fdup: https://github.com/RACGriffiths/beets-fdup
+
 .. _beets-filetote: https://github.com/gtronset/beets-filetote
 
 .. _beets-fillmissing: https://github.com/amiv1/beets-fillmissing
 
 .. _beets-follow: https://github.com/nolsto/beets-follow
+
+.. _beets-genrecanon: https://codeberg.org/gbcox/beets-genrecanon
 
 .. _beets-getlrc: https://github.com/jaedonswanson/beets-getlrc
 
@@ -639,6 +663,8 @@ beets-youtube_
 
 .. _beets-more: https://forgejo.sny.sh/sun/beetsplug/src/branch/main/more
 
+.. _beets-moreart: https://github.com/jaedonswanson/beets-moreart
+
 .. _beets-mosaic: https://github.com/SusannaMaria/beets-mosaic
 
 .. _beets-mpd-utils: https://github.com/thekakkun/beets-mpd-utils
@@ -648,6 +674,10 @@ beets-youtube_
 .. _beets-originquery: https://github.com/x1ppy/beets-originquery
 
 .. _beets-plexsync: https://github.com/arsaboo/beets-plexsync
+
+.. _beets-pysacd: https://github.com/aclater/beets-pysacd
+
+.. _beets-romanize: https://github.com/ctrueden/beets-romanize
 
 .. _beets-setlister: https://github.com/tomjaspers/beets-setlister
 
@@ -676,6 +706,8 @@ beets-youtube_
 .. _dsedivec: https://github.com/dsedivec/beets-plugins
 
 .. _ibroadcast: https://ibroadcast.com/
+
+.. _pysacd: https://github.com/aclater/pysacd
 
 .. _subsonic api: https://www.subsonic.org/pages/api.jsp
 
